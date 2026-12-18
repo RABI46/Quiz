@@ -106,6 +106,7 @@
       <div id="recent-lots" class="recent hidden"></div>
 
       <div class="home-actions">
+        <button type="button" class="secondary" id="videos-btn">▶ Vidéos de révision PSE — les 15 logigrammes</button>
         <button type="button" class="secondary" id="memo-btn">🧾 Fiche mémo — les chiffres et conduites clés</button>
         <button type="button" class="secondary" id="revision-btn">📖 Mode révision — apprendre sans chronomètre</button>
         <button type="button" class="secondary hidden" id="last-errors-btn">🎯 Réviser les erreurs du dernier lot</button>
@@ -113,7 +114,7 @@
       </div>
 
       <p class="storage-note">La progression est mémorisée sur cet appareil uniquement (aucune donnée envoyée).</p>
-      <p class="storage-note hidden" id="update-note">Une nouvelle version de l'application est disponible : rechargez la page pour en profiter.</p>
+      <p class="storage-note hidden" id="update-note" role="status">Une nouvelle version du Quiz est en cours d’installation…</p>
     </div>
 
     <section class="card about" aria-labelledby="about-title">
@@ -129,6 +130,31 @@
         <li>Fait par <b>Rabie Kahlaoui</b>.</li>
       </ul>
     </section>
+  </section>
+
+  <!-- ======================= VIDÉOS PSE ======================= -->
+  <section id="videos" class="hidden" aria-labelledby="videos-title">
+    <button type="button" class="secondary back-btn" id="videos-back">← Retour à l’accueil</button>
+    <div class="hero">
+      <h2 id="videos-title" tabindex="-1">Vidéos de révision PSE</h2>
+      <p>15 scènes de révision, dans l’ordre des logigrammes.</p>
+    </div>
+    <div class="card">
+      <div id="video-panel" class="hidden">
+        <h3 id="video-title" tabindex="-1"></h3>
+        <video id="pse-player" class="pse-player" controls playsinline preload="none" aria-labelledby="video-title">
+          Votre navigateur ne prend pas en charge les vidéos MP4.
+        </video>
+        <p id="video-error" class="storage-note hidden" role="status">La vidéo n’a pas pu être chargée. Vérifiez votre connexion, puis sélectionnez-la à nouveau.</p>
+      </div>
+      <p class="section-sub">Choisissez une vidéo. Elle se charge à la demande : le quiz reste utilisable hors ligne.</p>
+      <ol class="pse-playlist" id="pse-playlist"></ol>
+      <p class="storage-note">Adaptation pédagogique indépendante. Elle ne remplace ni la formation PSE ni les référentiels en vigueur. Source :
+        <a href="https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-09/Logigrammes%20PSE.pdf">Logigrammes PSE, DGSCGC, juillet 2026</a>.
+        Narration de synthèse <a href="https://huggingface.co/kyutai/pocket-tts">Estelle (Kyutai)</a> et dialogues de synthèse
+        <a href="https://github.com/marytts/upmc-pierre-data">Pierre (corpus UPMC)</a>.
+      </p>
+    </div>
   </section>
 
   <!-- ======================= FICHE MÉMO ======================= -->
@@ -230,12 +256,10 @@
     pas une formation validée.</p>
     <p>Contenu établi d'après les <b>références techniques nationales de la
     Sécurité civile, édition 2026</b> (PSC · PSE1 · PSE2).</p>
-    <p><b>Données personnelles — conformité RGPD :</b> aucune donnée personnelle
-    n'est collectée, transmise ni hébergée par cette application. La progression
-    (questions déjà vues) est enregistrée uniquement dans la mémoire locale de
-    votre appareil et peut être effacée à tout moment depuis la page d'accueil.
-    Aucune trace n'est conservée côté serveur, le site étant publié sans
-    journalisation ni cookie.</p>
+    <p><b>Confidentialité et RGPD :</b> le Quiz ne transmet ni vos réponses ni
+    votre progression. Ces données restent sur votre appareil et peuvent être
+    effacées depuis l’accueil. L’hébergeur GitHub Pages peut journaliser les
+    requêtes de connexion, indépendamment du Quiz.</p>
   </footer>
 </main>
 

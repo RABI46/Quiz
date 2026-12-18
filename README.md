@@ -140,7 +140,7 @@ npm run test:sw        # cache : VERSION incrémentée si un fichier publié cha
 
 `tools/check_ui.mjs` vérifie aussi que **chaque classe posée par `index.html` ou
 `app.js` a bien une règle dans `styles.css`** (une classe orpheline = un style
-oublié), que **le service worker précharge tous les fichiers du site**, et que
+oublié), que **le service worker précharge les fichiers de l’interface**, et que
 les **nombres de questions annoncés** (meta description, `og:description`,
 manifeste, compteurs de l'accueil et introduction de ce README) correspondent
 à la banque réelle : ils étaient recopiés « 330 » en dur et seraient devenus
@@ -152,6 +152,35 @@ Chaque push sur `main` déclenche le workflow `.github/workflows/pages.yml` :
 les contrôles (`validate`) s'exécutent d'abord, puis le site est publié sur
 GitHub Pages si la banque est valide. Les branches mortes et l'outillage interne
 (`tools/`, `data/`) ne sont pas publiés.
+
+### Mise à jour de la PWA
+
+La PWA vérifie les mises à jour lorsqu’elle s’ouvre ou revient au premier
+plan. Une nouvelle version s’applique automatiquement sur l’accueil, jamais
+pendant un quiz, une révision ou une vidéo. Les scores et la progression
+restent sur l’appareil.
+
+### Vidéos de révision PSE
+
+Les quinze vidéos LOGI 00 à LOGI 14 se trouvent dans « Vidéos de révision
+PSE ». La lecture se fait à la demande avec une connexion ; les MP4 ne sont
+pas préchargés dans le cache de la PWA. La banque de questions reste
+disponible hors ligne. Les vidéos sont des scènes fictives réalisées pour
+l’entraînement par Rabie Kahlaoui. Adaptation pédagogique indépendante du
+[recueil DGSCGC, juillet 2026, pages 3 à 17](https://www.securite-civile.interieur.gouv.fr/sites/securitecivile/files/medias/documents/2026-09/Logigrammes%20PSE.pdf).
+La licence MIT couvre le code, pas les documents de référence ni les films.
+
+- Narration et Léa : synthèse Estelle, [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts)
+  ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)),
+  d’après une [référence Kyutai CC0](https://huggingface.co/kyutai/tts-voices/blob/main/README.md#unmute-prod-website).
+- Second rôle : synthèse Pierre, [modèle Piper fr_FR-upmc-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/upmc/medium/MODEL_CARD),
+  [corpus Pierre Chauvin, ISIR / UPMC 2013, distribué par MaryTTS](https://github.com/marytts/upmc-pierre-data)
+  ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
+  Voix de synthèse adaptées au minutage des épisodes ; pas d’enregistrement de la personne.
+- Pictogrammes [Lucide](https://lucide.dev/license) (ISC et Feather/MIT) ;
+  [Manrope](https://github.com/sharanda/manrope) et [IBM Plex Mono](https://github.com/IBM/plex)
+  (SIL Open Font License 1.1). La version en ligne ne contient ni bruitage de banque de sons externe,
+  ni les voix Microsoft du brouillon privé.
 
 ## Contenu et responsabilité
 
@@ -175,5 +204,5 @@ Les formulations officielles des questions ajoutées ou reformulées s'appuient 
 ## Mentions, sources et RGPD
 
 - **Bloc À propos** (`#home .about`) : accès gratuit et partageable, travail personnel open source sans représentation d'une structure ou association de secourisme, appui sur les recommandations de juillet 2026 de la Sécurité civile, lien vers le dépôt GitHub et crédit « Fait par Rabie Kahlaoui ».
-- **Pied de page** (`footer.foot-note`, visible sur tous les écrans) : sources (références techniques nationales de la Sécurité civile, édition 2026 — PSC · PSE1 · PSE2) et mention de conformité RGPD (aucune donnée collectée ; progression stockée localement uniquement, effaçable depuis l'accueil). Les coordonnées personnelles ne sont pas affichées.
+- **Pied de page** (`footer.foot-note`, visible sur tous les écrans) : sources (références techniques nationales de la Sécurité civile, édition 2026 — PSC · PSE1 · PSE2) et mention RGPD (réponses et progression stockées localement, effaçables depuis l’accueil ; accès au site journalisable par GitHub Pages). Les coordonnées personnelles ne sont pas affichées.
 - `tools/e2e.mjs` vérifie la présence de ces mentions et du bloc À propos, ainsi que l'absence de coordonnées personnelles dans le pied de page.

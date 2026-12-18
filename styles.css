@@ -741,3 +741,9 @@ body.reveal .app { animation: sp-app-in .48s ease .12s both; }
   .answer.void { opacity: 1; }
   body::before, body::after { display: none; }
 }
+
+/* Les vidéos se chargent une par une ; lisible et utilisable sur téléphone. */
+.pse-player { display: block; width: 100%; aspect-ratio: 16 / 9; background: #070a08; border-radius: 12px; }
+.pse-playlist { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .55rem; }
+.pse-playlist .secondary { width: 100%; min-height: 48px; text-align: left; }
+.pse-playlist [aria-pressed="true"] { border-color: var(--focus); background: var(--hover); }

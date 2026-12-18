@@ -129,3 +129,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(`✅ Interface cohérente : ${usedIds.size} identifiants, ${assets.size} fichiers référencés, ${usedClasses.size} classes stylées, aucune ressource externe.`);
+
+await import("./test_updates.mjs");

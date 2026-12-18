@@ -1,14 +1,7 @@
-/* Service worker du Quiz secourisme — PSC · PSE1 · PSE2
- *
- * Stratégie :
- *  - pages (navigation) : réseau d'abord, cache en secours → l'application est
- *    toujours à jour quand le réseau est disponible, utilisable hors ligne sinon ;
- *  - ressources (CSS, JS, images) : cache d'abord, réseau en secours.
- *
- * IMPORTANT : toute modification des fichiers de l'application doit s'accompagner
- * d'une incrémentation de VERSION, sinon les visiteurs garderont l'ancienne copie.
- */
-const VERSION = "27";
+/* Le cache de chaque version contient une coque cohérente hors ligne.
+ * Incrémenter VERSION à chaque modification publiée. Les vidéos restent
+ * hors cache applicatif : lecture à la demande et requêtes Range natives. */
+const VERSION = "28";
 const CACHE = `quiz-pse-v${VERSION}`;
 
 const CORE = [
@@ -28,71 +21,48 @@ const CORE = [
   "./assets/noel-flocon.svg",
 ];
 
+const scope = self.registration.scope;
+const indexUrl = new URL("./index.html", scope).href;
+const shell = new Set(CORE.map((path) => new URL(path, scope).href));
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(CORE))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(caches.open(CACHE).then((cache) =>
+    cache.addAll(CORE.map((path) => new Request(new URL(path, scope), { cache: "reload" })))
+  ));
+});
+
+/* Le client autorise l'activation à l'accueil. Les autres onglets rechargent
+ * à leur tour seulement à l'accueil ; sans client il s'active naturellement. */
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "QUIZ_PSE_ACTIVATE" && event.source?.url?.startsWith(scope)) {
+    event.waitUntil(self.skipWaiting());
+  }
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((key) => key.startsWith("quiz-pse-") && key !== CACHE).map((key) => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil(caches.keys().then((keys) => Promise.all(
+    keys.filter((key) => key.startsWith("quiz-pse-v") && key !== CACHE)
+      .map((key) => caches.delete(key))
+  )).then(() => self.clients.claim()));
 });
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          /* Seule une page réellement servie remplace la coque hors ligne :
-           * une 404 (URL inconnue) ou une 500 est quand même renvoyée par
-           * fetch(), et la cacher ici l'aurait servie à la place de
-           * l'application lors des navigations suivantes. */
-          if (response && response.ok && response.type === "basic") {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
-          }
-          return response;
-        })
-        .catch(() =>
-          caches.match("./index.html").then((cached) => cached || caches.match("./"))
-        )
-    );
+    url.search = "";
+    if (url.href !== scope && url.href !== indexUrl) return;
+    event.respondWith(caches.open(CACHE).then(async (cache) =>
+      (await cache.match(indexUrl)) || fetch(request)
+    ));
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request)
-          .then((response) => {
-            if (response && response.status === 200 && response.type === "basic") {
-              const copy = response.clone();
-              caches.open(CACHE).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          })
-          /* Une ressource manquante ne doit pas être remplacée par la page :
-           * le navigateur refuserait du HTML à la place du CSS ou du JS. */
-          .catch(() => Response.error())
-    )
-  );
+  if (!shell.has(url.href) || request.headers.has("Range")) return;
+  event.respondWith(caches.open(CACHE).then(async (cache) =>
+    (await cache.match(request)) || fetch(request)
+  ));
 });

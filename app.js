@@ -20,6 +20,7 @@
   var scoresKey = "quizPSEScores_v2_lots";
   var errorsKey = "quizPSEErrors_v2_lot";
   var MAX_SCORES = 20;
+  var applyUpdateWhenIdle = function () {};
 
   /* Les 9 thématiques « socle » : elles forment aussi le mode classique. */
   var CLASSIC = [
@@ -161,7 +162,7 @@
 
   /* ---------- navigation entre les écrans ---------- */
   function show(id) {
-    ["home", "memo", "revision", "quiz", "done"].forEach(function (x) {
+    ["home", "memo", "revision", "quiz", "done", "videos"].forEach(function (x) {
       var el = $(x);
       if (el) el.classList.toggle("hidden", x !== id);
     });
@@ -171,6 +172,7 @@
   }
 
   function goHome() {
+    closeVideo();
     stopTimer();
     /* Quitter un lot en cours remet dans le cycle les questions qui n'ont pas
      * été posées : rien n'est consommé sans avoir été affiché. */
@@ -178,6 +180,70 @@
     show("home");
     buildThemes();
     window.scrollTo(0, 0);
+    applyUpdateWhenIdle();
+  }
+
+  /* ---------- les 15 vidéos de révision PSE ---------- */
+  var VIDEO_TITLES = [
+    "Les quatre regards", "Sécuriser l’intervention",
+    "Repérer de nombreuses victimes", "Arrêter l’hémorragie",
+    "Libérer les voies aériennes", "Réanimer une victime",
+    "Maintenir les voies aériennes libres", "Limiter une détresse vitale",
+    "Choisir la position d’attente", "Prendre en charge une plaie",
+    "Prendre en charge une brûlure", "Prendre en charge un traumatisme",
+    "Prendre en charge un malaise", "Les atteintes circonstancielles",
+    "Surveiller et transporter la victime"
+  ];
+
+  function closeVideo() {
+    var player = $("pse-player");
+    if (player.hasAttribute("src")) {
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+    }
+    $("video-panel").classList.add("hidden");
+    $("video-error").classList.add("hidden");
+    $("pse-playlist").querySelectorAll('[aria-pressed="true"]').forEach(function (btn) {
+      btn.setAttribute("aria-pressed", "false");
+    });
+  }
+
+  function showVideos() {
+    var list = $("pse-playlist");
+    if (!list.childElementCount) {
+      VIDEO_TITLES.forEach(function (title, i) {
+        var item = document.createElement("li");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "secondary";
+        btn.textContent = "LOGI " + String(i).padStart(2, "0") + " · " + title;
+        btn.dataset.episode = String(i);
+        btn.setAttribute("aria-pressed", "false");
+        item.appendChild(btn);
+        list.appendChild(item);
+      });
+    }
+    show("videos");
+    window.scrollTo(0, 0);
+    $("videos-title").focus();
+  }
+
+  function selectVideo(event) {
+    var btn = event.target.closest("button[data-episode]");
+    if (!btn) return;
+    var episode = Number(btn.dataset.episode);
+    if (!Number.isInteger(episode) || episode < 0 || episode >= VIDEO_TITLES.length) return;
+    var player = $("pse-player");
+    if (btn.getAttribute("aria-pressed") !== "true" || player.error) {
+      closeVideo();
+      btn.setAttribute("aria-pressed", "true");
+      $("video-title").textContent = btn.textContent;
+      $("video-panel").classList.remove("hidden");
+      player.src = "./assets/pse/logi-" + String(episode).padStart(2, "0") + ".mp4";
+      player.load();
+    }
+    $("video-title").focus();
   }
 
   /* ---------- écran d'accueil ---------- */
@@ -1026,6 +1092,12 @@
       });
     }
     $("top-home").addEventListener("click", goHome);
+    $("videos-btn").addEventListener("click", showVideos);
+    $("videos-back").addEventListener("click", goHome);
+    $("pse-playlist").addEventListener("click", selectVideo);
+    $("pse-player").addEventListener("error", function () {
+      if ($("pse-player").hasAttribute("src")) $("video-error").classList.remove("hidden");
+    });
     $("memo-btn").addEventListener("click", showMemo);
     $("memo-back").addEventListener("click", goHome);
     $("revision-btn").addEventListener("click", showRevision);
@@ -1081,25 +1153,71 @@
     renderLevelFilter();
     buildThemes();
     bindEvents();
-    /* Mise à jour du service worker : recharge discrètement quand une nouvelle
-     * version est publiée. Une première installation n'est pas une mise à jour :
-     * sans ce garde-fou, le message s'affichait dès la toute première visite. */
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").then(function (registration) {
-        var wasInstalled = !!registration.active;
-        registration.addEventListener("updatefound", function () {
-          if (!wasInstalled) return;
-          var sw = registration.installing;
-          if (!sw) return;
-          sw.addEventListener("statechange", function () {
-            if (sw.state === "activated" && navigator.serviceWorker.controller) {
-              var note = $("update-note");
-              if (note) note.classList.remove("hidden");
-            }
-          });
-        });
-      }).catch(function () { /* pas de service worker : l'application reste utilisable */ });
+    setupAppUpdates();
+  }
+
+  /* Contrôle au démarrage, au retour au premier plan et périodiquement.
+   * Une version prête ne recharge que l'accueil, jamais le quiz ni son score. */
+  function setupAppUpdates() {
+    var serviceWorker = navigator.serviceWorker;
+    if (!serviceWorker) return;
+    var current = serviceWorker.controller;
+    var reg, requested, pendingReload = false, reloading = false;
+    var lastCheck = -Infinity;
+
+    applyUpdateWhenIdle = function () {
+      if (document.hidden || $("home").classList.contains("hidden") || reloading) return;
+      var note = $("update-note");
+      if (pendingReload) {
+        reloading = true;
+        note.classList.remove("hidden");
+        window.location.reload();
+        return;
+      }
+      var waiting = reg && reg.waiting;
+      if (current && waiting && waiting !== requested) {
+        requested = waiting;
+        note.classList.remove("hidden");
+        waiting.postMessage({ type: "QUIZ_PSE_ACTIVATE" });
+      }
+    };
+
+    function check(force) {
+      if (!reg || document.hidden || !navigator.onLine) return;
+      var now = Date.now();
+      if (!force && now - lastCheck < 60000) return;
+      lastCheck = now;
+      reg.update().catch(function () { /* l'ancienne version reste utilisable */ });
     }
+
+    serviceWorker.addEventListener("controllerchange", function () {
+      var next = serviceWorker.controller;
+      if (!next || next === current) return;
+      if (current) pendingReload = true;
+      current = next;
+      applyUpdateWhenIdle();
+    });
+
+    serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (registration) {
+      reg = registration;
+      reg.addEventListener("updatefound", function () {
+        var worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener("statechange", function () {
+          if (worker.state === "installed") applyUpdateWhenIdle();
+        });
+      });
+      applyUpdateWhenIdle();
+      check(false);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          applyUpdateWhenIdle();
+          check(false);
+        }
+      });
+      window.addEventListener("online", function () { check(true); });
+      window.setInterval(function () { check(false); }, 15 * 60 * 1000);
+    }).catch(function () { /* l'application reste utilisable sans service worker */ });
   }
 
   if (document.readyState === "loading") {

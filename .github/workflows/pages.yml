@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -92,7 +93,28 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: quiz-pages-${{ github.run_attempt }}
+
+      # Le fichier peut être finalisé avant d’être visible par le service Pages.
+      # Un nom par tentative évite aussi de sélectionner un ancien artefact.
+      - name: Attendre la visibilité de l’artefact Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT: quiz-pages-${{ github.run_attempt }}
+        run: |
+          for delay in 2 3 5 8 13 21 21; do
+            count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT" --jq '[.artifacts[] | select(.expired == false)] | length' 2>/dev/null || true)"
+            if [ "$count" = 1 ]; then
+              sleep 5
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          echo "L’artefact Pages n’est pas devenu visible dans le délai prévu." >&2
+          exit 1
 
       - name: Déployer sur GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: quiz-pages-${{ github.run_attempt }}

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Quiz PSC · PSE1 · PSE2</title>
 <meta name="description" content="Quiz d'entraînement PSC, PSE1 et PSE2 : 330 questions corrigées, sans aucune répétition, réparties en 11 thématiques.">
-<meta name="theme-color" content="#0a1f16">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,27 +26,13 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<!-- ================= ANIMATION DE DÉMARRAGE (PWA) =================
-     Reprise de l'emblème de secourisme : le disque orange apparaît, le
-     triangle blanc puis le triangle bleu se tracent, le nom de l'application
-     s'affiche, puis l'écran s'efface tout seul.
-     Purement décoratif : la page reste utilisable et l'animation est
-     retirée par app.js (showSplash / hideSplash). -->
+<!-- Présentation de la marque, réduite ou ignorée selon les préférences. -->
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-stage">
-    <svg class="splash-logo" viewBox="-30 -30 260 260" focusable="false">
-      <defs>
-        <clipPath id="splash-clip"><circle cx="100" cy="100" r="95"/></clipPath>
-      </defs>
-      <circle class="sp-disc" cx="100" cy="100" r="95"/>
-      <g clip-path="url(#splash-clip)">
-        <path class="sp-trace sp-tri-white" d="M100 2 186 155 14 155Z"/>
-        <path class="sp-trace sp-tri-blue" d="M100 39 151 136 49 136Z"/>
-      </g>
-      <circle class="sp-ring" cx="100" cy="100" r="95"/>
-      <circle class="sp-ring sp-ring-2" cx="100" cy="100" r="95"/>
-    </svg>
-    <p class="splash-title">Quiz secourisme</p>
+    <div class="splash-logo">
+      <img class="brand-icon" src="./assets/carnet/notebook-pen.svg" width="56" height="56" alt="">
+    </div>
+    <p class="splash-title">Quiz Secourisme</p>
     <p class="splash-sub">PSC · PSE1 · PSE2</p>
   </div>
 </div>
@@ -57,68 +43,73 @@
 <main class="app" id="contenu">
   <header class="top">
     <div class="brand">
-      <div class="cross" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path fill="currentColor" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></svg></div>
+      <div class="brand-mark" aria-hidden="true">
+        <img class="brand-icon" src="./assets/carnet/notebook-pen.svg" width="24" height="24" alt="">
+      </div>
       <div>
-        <small>Quiz secourisme</small>
-        <b>PSC · PSE1 · PSE2</b>
+        <b>Quiz Secourisme</b>
+        <small>PSC · PSE1 · PSE2</small>
       </div>
     </div>
-    <button type="button" class="home-btn hidden" id="top-home">⌂ Accueil</button>
+    <button type="button" class="home-btn hidden" id="top-home">Accueil</button>
   </header>
 
   <!-- ======================= ACCUEIL ======================= -->
   <section id="home" aria-labelledby="home-title">
     <div class="hero hero-home">
       <div class="hero-copy">
-        <span class="edition-pill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="m8 0 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></svg> Édition Noël</span>
-        <h1 id="home-title">QUIZ <span>SECOURISME</span></h1>
-        <p class="hero-motto">Un cadeau qui peut sauver une vie.</p>
-        <p>Entraînement PSC · PSE1 · PSE2</p>
+        <p class="edition-pill">Carnet de terrain</p>
+        <h1 id="home-title">Prêt à <br>réviser&nbsp;?</h1>
+        <p class="hero-motto"><b id="bank-total">330</b> questions pour t’entraîner.</p>
       </div>
-      <img class="noel-art" src="./assets/noel-sapin.svg" width="320" height="280" alt="" aria-hidden="true">
+      <img class="kit-art" src="./assets/carnet/trousse.webp" width="400" height="400" alt="" aria-hidden="true">
     </div>
 
-    <div class="card start">
-      <div class="stats">
-        <div class="stat"><b id="bank-total">330</b><span>Questions</span></div>
-        <div class="stat"><b id="bank-themes">11</b><span>Thématiques</span></div>
-        <div class="stat"><b>30 s</b><span>Par question</span></div>
-      </div>
+    <button type="button" class="primary start-quiz" id="classic-btn">
+      <span>Démarrer un quiz</span>
+      <img class="button-arrow" src="./assets/carnet/arrow-right.svg" width="24" height="24" alt="">
+    </button>
+    <div class="quick-actions">
+      <button type="button" class="secondary quick-card" id="videos-btn">
+        <span class="quick-icon"><img src="./assets/carnet/play.svg" width="22" height="22" alt=""></span>
+        <span>Vidéos de révision<small>15 vidéos</small></span>
+      </button>
+      <button type="button" class="secondary quick-card" id="memo-btn">
+        <span class="quick-icon"><img src="./assets/carnet/book-marked.svg" width="22" height="22" alt=""></span>
+        <span>Fiche mémo<small>Repères clés</small></span>
+      </button>
+    </div>
 
-      <h2 class="section-title">🎯 Choisissez votre thématique</h2>
-      <p class="section-sub">Chaque cycle parcourt <b>toutes</b> les questions de la thématique une seule fois, par lots de 7 à 10 questions. Aucune question n'est reposée avant la fin du cycle.</p>
-
-      <div class="home-actions">
-        <button type="button" class="secondary" id="classic-btn">
-          🏁 Mode classique — les 9 thèmes de base<br>
-          <span class="theme-count" id="classic-count"></span>
-        </button>
-        <div class="level-filter" id="level-filter" role="group" aria-label="Niveau du mode classique">
-          <span class="level-label">Niveau :</span>
-          <button type="button" class="level-btn" data-level="tous" aria-pressed="true">Tous</button>
-          <button type="button" class="level-btn" data-level="PSC" aria-pressed="false">PSC</button>
-          <button type="button" class="level-btn" data-level="PSE1" aria-pressed="false">PSE1</button>
-          <button type="button" class="level-btn" data-level="PSE2" aria-pressed="false">PSE2</button>
-        </div>
+    <details class="practice-card">
+      <summary>Configurer le mode classique</summary>
+      <p class="section-sub">Ce filtre s’applique au bouton « Démarrer un quiz ».</p>
+      <div class="level-filter" id="level-filter" role="group" aria-label="Niveau du mode classique">
+        <button type="button" class="level-btn" data-level="tous" aria-pressed="true">Tous</button>
+        <button type="button" class="level-btn" data-level="PSC" aria-pressed="false">PSC</button>
+        <button type="button" class="level-btn" data-level="PSE1" aria-pressed="false">PSE1</button>
+        <button type="button" class="level-btn" data-level="PSE2" aria-pressed="false">PSE2</button>
       </div>
+      <span class="theme-count" id="classic-count"></span>
+    </details>
+
+    <div class="topic-board">
+      <h2 class="section-title topic-heading">Choisir un thème</h2>
+      <p class="section-sub"><b id="bank-themes">11</b> thèmes · 30 s par question · Sans répétition dans un cycle.</p>
 
       <div id="themes" class="themes"></div>
+
       <div id="recent-lots" class="recent hidden"></div>
-
       <div class="home-actions">
-        <button type="button" class="secondary" id="videos-btn">▶ Vidéos de révision PSE — les 15 logigrammes</button>
-        <button type="button" class="secondary" id="memo-btn">🧾 Fiche mémo — les chiffres et conduites clés</button>
-        <button type="button" class="secondary" id="revision-btn">📖 Mode révision — apprendre sans chronomètre</button>
-        <button type="button" class="secondary hidden" id="last-errors-btn">🎯 Réviser les erreurs du dernier lot</button>
-        <button type="button" class="secondary" id="reset-btn">♻️ Réinitialiser les questions déjà vues</button>
+        <button type="button" class="secondary" id="revision-btn">Mode révision — sans chronomètre</button>
+        <button type="button" class="secondary hidden" id="last-errors-btn">Réviser les erreurs du dernier lot</button>
+        <button type="button" class="secondary" id="reset-btn">Réinitialiser les questions déjà vues</button>
       </div>
-
-      <p class="storage-note">La progression est mémorisée sur cet appareil uniquement (aucune donnée envoyée).</p>
+      <p class="storage-note">La progression est mémorisée sur cet appareil uniquement.</p>
       <p class="storage-note hidden" id="update-note" role="status">Une nouvelle version du Quiz est en cours d’installation…</p>
     </div>
 
     <section class="card about" aria-labelledby="about-title">
-      <h2 class="section-title" id="about-title">ℹ️ À propos</h2>
+      <h2 class="section-title" id="about-title">À propos</h2>
       <ul class="about-list">
         <li><b>Quizz accessible et partageable gratuitement.</b></li>
         <li>Ce Quizz est un travail personnel open source et ne représente
@@ -139,7 +130,7 @@
       <h2 id="videos-title" tabindex="-1">Vidéos de révision PSE</h2>
       <p>15 scènes de révision, dans l’ordre des logigrammes.</p>
     </div>
-    <div class="card">
+    <div class="card start">
       <div id="video-panel" class="hidden">
         <h3 id="video-title" tabindex="-1"></h3>
         <video id="pse-player" class="pse-player" controls playsinline preload="none" aria-labelledby="video-title">
@@ -161,7 +152,7 @@
   <section id="memo" class="hidden" aria-labelledby="memo-title">
     <button type="button" class="secondary back-btn" id="memo-back">← Retour à l'accueil</button>
     <div class="hero">
-      <h2 id="memo-title" style="margin:0;font-size:30px">🧾 Fiche mémo</h2>
+      <h2 id="memo-title" style="margin:0;font-size:30px">Fiche mémo</h2>
       <p>Les repères à connaître par cœur.</p>
     </div>
     <div class="card start">
@@ -206,7 +197,7 @@
   <section id="revision" class="hidden" aria-labelledby="revision-title">
     <button type="button" class="secondary back-btn" id="revision-back">← Retour à l'accueil</button>
     <div class="hero">
-      <h2 id="revision-title" style="margin:0;font-size:30px">📖 Mode révision</h2>
+      <h2 id="revision-title" style="margin:0;font-size:30px">Mode révision</h2>
       <p><b id="revision-count">330</b> <span id="revision-sub">questions, avec leurs bonnes réponses et les explications.</span></p>
     </div>
     <div id="revision-list" class="revision-list"></div>

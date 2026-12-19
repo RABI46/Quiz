@@ -36,17 +36,17 @@
   ];
 
   var THEMES = [
-    { cat: "Attitude et comportement", icon: "🛡️" },
-    { cat: "Urgences vitales", icon: "🚨" },
-    { cat: "RCP et DAE", icon: "❤️" },
-    { cat: "Obstruction des voies aériennes", icon: "🫁" },
-    { cat: "Évaluation neurologique", icon: "🧠" },
-    { cat: "Hémorragies et pansements", icon: "🩸" },
-    { cat: "Position latérale de sécurité", icon: "↩️" },
-    { cat: "Malaises et affections", icon: "⚕️" },
-    { cat: "Traumatismes et brûlures", icon: "🔥" },
-    { cat: "Traumatisme du rachis et immobilisation", icon: "🦴" },
-    { cat: "Matériel et oxygénothérapie", icon: "🧰" }
+    { cat: "Attitude et comportement", icon: "shield-plus" },
+    { cat: "Urgences vitales", icon: "siren" },
+    { cat: "RCP et DAE", icon: "heart-pulse" },
+    { cat: "Obstruction des voies aériennes", icon: "wind" },
+    { cat: "Évaluation neurologique", icon: "brain" },
+    { cat: "Hémorragies et pansements", icon: "droplet" },
+    { cat: "Position latérale de sécurité", icon: "corner-up-left" },
+    { cat: "Malaises et affections", icon: "activity" },
+    { cat: "Traumatismes et brûlures", icon: "flame" },
+    { cat: "Traumatisme du rachis et immobilisation", icon: "bone" },
+    { cat: "Matériel et oxygénothérapie", icon: "briefcase-medical" }
   ];
 
   /* ---------- état ---------- */
@@ -166,9 +166,8 @@
       var el = $(x);
       if (el) el.classList.toggle("hidden", x !== id);
     });
-    /* L'écran de résultat a déjà ses propres boutons : le bouton « Accueil »
-     * de l'en-tête n'y a rien à faire. */
-    $("top-home").classList.toggle("hidden", id === "home" || id === "done");
+    /* L'en-tête sert de sortie au quiz ; les autres écrans ont leur retour. */
+    $("top-home").classList.toggle("hidden", id !== "quiz");
   }
 
   function goHome() {
@@ -267,13 +266,13 @@
       btn.dataset.theme = theme.cat;
       btn.setAttribute("aria-label", theme.cat + " : " + total + " questions, " + remaining + " restantes dans le cycle");
       btn.innerHTML =
-        '<span class="theme-icon" aria-hidden="true">' + theme.icon + "</span>" +
+        '<span class="theme-icon" aria-hidden="true"><img src="./assets/carnet/' + theme.icon + '.svg" width="22" height="22" alt=""></span>' +
         '<span class="theme-text">' +
         '<span class="theme-name">' + esc(theme.cat) + "</span>" +
         '<span class="theme-count"><strong>' + total + " questions</strong> · " +
         (remaining ? remaining + " restantes" : "nouveau cycle") + "</span>" +
         "</span>" +
-        '<span class="theme-arrow" aria-hidden="true">›</span>';
+        '<img class="theme-arrow" src="./assets/carnet/chevron-right.svg" width="20" height="20" alt="">';
 
       /* Réinitialisation limitée à cette thématique, à côté du bouton de
        * lancement pour ne pas l'alourdir. */
@@ -283,7 +282,7 @@
       reset.dataset.theme = theme.cat;
       reset.title = "Réinitialiser la progression : " + theme.cat;
       reset.setAttribute("aria-label", "Réinitialiser la progression de la thématique " + theme.cat);
-      reset.innerHTML = '<span aria-hidden="true">♻️</span>';
+      reset.innerHTML = '<img src="./assets/carnet/rotate-ccw.svg" width="16" height="16" alt="">';
 
       row.appendChild(btn);
       row.appendChild(reset);
@@ -594,48 +593,34 @@
   function illustrationFor(question) {
     var cat = String(question.cat || "").toLowerCase();
     var text = String(question.q || "").toLowerCase();
-    var icon = "✚", title = "SECOURS", sub = question.level || "PSE/PSC";
+    var icon = "briefcase-medical", title = "SECOURS", sub = question.level || "PSE/PSC";
     if (cat.indexOf("hémorrag") !== -1 || text.indexOf("saign") !== -1 || text.indexOf("garrot") !== -1) {
-      icon = "🩸"; title = "HÉMORRAGIE"; sub = "COMPRIMER · ALERTER";
+      icon = "droplet"; title = "HÉMORRAGIE"; sub = "COMPRIMER · ALERTER";
     } else if (cat.indexOf("rcp") !== -1 || cat.indexOf("dae") !== -1 || text.indexOf("défibr") !== -1) {
-      icon = "♥"; title = "RÉANIMATION"; sub = "RCP · DAE";
+      icon = "heart-pulse"; title = "RÉANIMATION"; sub = "RCP · DAE";
     } else if (cat.indexOf("obstruction") !== -1 || text.indexOf("étouff") !== -1) {
-      icon = "🫁"; title = "VOIES AÉRIENNES"; sub = "DÉSOBSTRUCTION";
+      icon = "wind"; title = "VOIES AÉRIENNES"; sub = "DÉSOBSTRUCTION";
     } else if (cat.indexOf("neurolog") !== -1 || cat.indexOf("avc") !== -1 || text.indexOf("avpu") !== -1) {
-      icon = "🧠"; title = "NEUROLOGIE"; sub = "ÉVALUATION";
+      icon = "brain"; title = "NEUROLOGIE"; sub = "ÉVALUATION";
     } else if (cat.indexOf("position latérale") !== -1 || text.indexOf("pls") !== -1) {
-      icon = "↻"; title = "PLS"; sub = "POSITION DE SÉCURITÉ";
+      icon = "corner-up-left"; title = "PLS"; sub = "POSITION DE SÉCURITÉ";
     } else if (cat.indexOf("malaise") !== -1 || text.indexOf("avc") !== -1 || text.indexOf("hypoglyc") !== -1) {
-      icon = "⚕"; title = "MALAISE"; sub = "RECONNAÎTRE · ALERTER";
+      icon = "activity"; title = "MALAISE"; sub = "RECONNAÎTRE · ALERTER";
     } else if (cat.indexOf("brûl") !== -1 || text.indexOf("brûl") !== -1) {
-      icon = "🔥"; title = "BRÛLURE"; sub = "REFROIDIR · PROTÉGER";
+      icon = "flame"; title = "BRÛLURE"; sub = "REFROIDIR · PROTÉGER";
     } else if (cat.indexOf("rachis") !== -1 || cat.indexOf("immobilisation") !== -1 || text.indexOf("rachis") !== -1) {
-      icon = "🦴"; title = "RACHIS"; sub = "IMMOBILISER";
+      icon = "bone"; title = "RACHIS"; sub = "IMMOBILISER";
     } else if (cat.indexOf("traumatis") !== -1 || text.indexOf("fracture") !== -1) {
-      icon = "🩹"; title = "TRAUMATISME"; sub = "PROTÉGER · IMMOBILISER";
+      icon = "briefcase-medical"; title = "TRAUMATISME"; sub = "PROTÉGER · IMMOBILISER";
     } else if (cat.indexOf("matériel") !== -1 || text.indexOf("oxyg") !== -1) {
-      icon = "O₂"; title = "MATÉRIEL"; sub = "OXYGÉNOTHÉRAPIE";
+      icon = "briefcase-medical"; title = "MATÉRIEL"; sub = "OXYGÉNOTHÉRAPIE";
     } else if (cat.indexOf("attitude") !== -1 || text.indexOf("danger") !== -1 || text.indexOf("balisage") !== -1) {
-      icon = "🛡"; title = "PROTECTION"; sub = "SÉCURISER · ALERTER";
+      icon = "shield-plus"; title = "PROTECTION"; sub = "SÉCURISER · ALERTER";
     }
-    var escSvg = function (v) {
-      return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    };
-    return '<svg viewBox="0 0 760 170" role="img" aria-label="' + escSvg(title) + '">' +
-      '<defs><linearGradient id="ig" x1="0" x2="1"><stop offset="0" stop-color="#e0433a"/>' +
-      '<stop offset="1" stop-color="#f3c969"/></linearGradient>' +
-      '<radialGradient id="rg"><stop stop-color="#ffffff22"/><stop offset="1" stop-color="#ffffff00"/></radialGradient></defs>' +
-      '<rect width="760" height="170" fill="#0b2418"/>' +
-      '<circle cx="650" cy="30" r="145" fill="url(#rg)"/>' +
-      '<circle cx="120" cy="150" r="110" fill="#f3c96914"/>' +
-      '<rect x="28" y="28" width="114" height="114" rx="28" fill="url(#ig)" opacity=".95"/>' +
-      '<text x="85" y="103" text-anchor="middle" class="ill-main">' + escSvg(icon) + "</text>" +
-      '<text x="175" y="72" class="ill-label">' + escSvg(title) + "</text>" +
-      '<text x="175" y="102" fill="#fbf5e9" font-size="24" font-weight="800" font-family="system-ui,sans-serif">' + escSvg(sub) + "</text>" +
-      '<path d="M175 121h430" stroke="#ffffff22"/>' +
-      '<circle cx="625" cy="121" r="5" fill="#e0433a"/>' +
-      '<circle cx="645" cy="121" r="5" fill="#e0433a" opacity=".55"/>' +
-      '<circle cx="665" cy="121" r="5" fill="#e0433a" opacity=".25"/></svg>';
+    return '<span class="quick-icon"><img src="./assets/carnet/' + icon +
+      '.svg" width="21" height="21" alt=""></span><span class="illustration-copy">' +
+      '<span class="illustration-label">' + esc(title) + '</span>' +
+      '<b>' + esc(sub) + '</b></span>';
   }
 
   /* ---------- rendu d'une question ---------- */
@@ -994,16 +979,6 @@
       if (splash.parentNode) splash.parentNode.removeChild(splash);
       return;
     }
-
-    /* Les tracés se dessinent à la longueur réelle du trait : on la mesure
-     * quand le navigateur sait le faire (repli dans styles.css sinon). */
-    Array.prototype.forEach.call(splash.querySelectorAll(".sp-trace"), function (path) {
-      try {
-        if (typeof path.getTotalLength !== "function") return;
-        var len = Math.ceil(path.getTotalLength());
-        if (len > 0) path.style.setProperty("--trace", len);
-      } catch (e) { /* longueur de repli */ }
-    });
 
     splashStart = Date.now();
     document.body.classList.add("booting");

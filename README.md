@@ -10,10 +10,7 @@ Les formulations ajoutées privilégient les termes officiels des références t
 
 ## Fonctionnalités
 
-- **Édition Noël** : thème nuit verte, accents rouge houx et or sur tous les
-  écrans, illustration locale (sapin, cadeaux et trousse de secours), flocons
-  et boules discrètes. Les contenus, l'emblème et la progression sont
-  conservés. Décors disponibles hors ligne, sans police ni ressource externe.
+- **Carnet de terrain** : fond blanc, bleu encre et accent orange, grand bouton de démarrage, accès direct aux vidéos et à la fiche mémo. Illustration et pictogrammes embarqués, sans ressource externe.
 - **11 thématiques** + un **mode classique** (les 9 thèmes de base, mélangeant désormais PSC, PSE1 et PSE2 selon la banque disponible).
 - **Lots sans aucune répétition** : un cycle parcourt toutes les questions d'une
   thématique une seule fois, par lots de 7 à 10 questions ; les questions déjà
@@ -55,13 +52,13 @@ Les formulations ajoutées privilégient les termes officiels des références t
 | Chemin | Rôle |
 |---|---|
 | `index.html` | structure des écrans (accueil, mémo, révision, quiz, résultat) |
-| `styles.css` | feuille de styles unique (thème Noël sombre, contrastes AA) |
+| `styles.css` | feuille de styles unique (thème clair Carnet de terrain) |
 | `app.js` | logique du quiz, tirage des lots, stockage de la progression |
 | `data/questions.json` | **source de vérité** de la banque de questions |
 | `questions.js` | banque compilée pour le navigateur (générée, ne pas éditer) |
 | `Références techniques nationales - Premiers Secours en Equipe (1).pdf` | référence officielle utilisée pour les formulations PSE1/PSE2 |
 | `references-techniques-nationales-psc-juillet-2026.pdf` | référence officielle utilisée pour les formulations PSC |
-| `assets/noel-*.svg` | illustrations et décors de Noël, purement décoratifs |
+| `assets/carnet/` | trousse illustrée et pictogrammes Lucide du thème clair |
 | `sw.js` | service worker (hors ligne) |
 | `manifest.webmanifest` | manifeste PWA |
 | `tools/validate_bank.mjs` | contrôle automatique de la banque |

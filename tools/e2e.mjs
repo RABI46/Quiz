@@ -39,9 +39,7 @@ await wait(300);
 const splash = $("splash");
 if (!splash) problems.push("splash : l'animation de démarrage est absente au chargement");
 else {
-  if (!splash.querySelector(".sp-disc")) problems.push("splash : le disque orange de l'emblème est absent");
-  if (!splash.querySelector(".sp-tri-white")) problems.push("splash : le triangle blanc de l'emblème est absent");
-  if (!splash.querySelector(".sp-tri-blue")) problems.push("splash : le triangle bleu de l'emblème est absent");
+  if (!splash.querySelector('img[src="./assets/carnet/notebook-pen.svg"]')) problems.push("splash : le carnet est absent");
   if (!/Quiz secourisme/i.test(splash.textContent)) problems.push("splash : le nom de l'application n'apparaît pas");
   if (!/PSC · PSE1 · PSE2/.test(splash.textContent)) problems.push("splash : les niveaux PSC, PSE1 et PSE2 n'apparaissent pas");
   if (/Protection Civile|du Lot/i.test(splash.textContent)) problems.push("splash : une référence à une structure est encore affichée");
@@ -74,7 +72,10 @@ else {
   if (!/Rabie Kahlaoui/.test(aboutText)) problems.push("accueil : le crédit d'auteur est absent");
   if (!about.querySelector('a[href="https://github.com/RABI46/Quiz"]')) problems.push("accueil : le lien du dépôt GitHub est absent");
 }
-if (!/Édition Noël/.test($("home").textContent)) problems.push("accueil : l'édition Noël n'est pas annoncée");
+if (!/Carnet de terrain/.test($("home").textContent)) problems.push("accueil : le nouveau thème n’est pas annoncé");
+if (doc.querySelector('meta[name="theme-color"]').content.toLowerCase() !== "#ffffff") problems.push("accueil : le fond annoncé n’est pas blanc");
+if (!/Démarrer un quiz/.test($("classic-btn").textContent)) problems.push("accueil : le bouton principal est absent");
+if (!$("videos-btn").closest(".quick-actions") || !$("memo-btn").closest(".quick-actions")) problems.push("accueil : raccourcis vidéo/mémo indisponibles");
 const footNote = doc.querySelector("footer.foot-note");
 if (!footNote) problems.push("pied de page : footer.foot-note absent");
 else {

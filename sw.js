@@ -1,7 +1,7 @@
 /* Le cache de chaque version contient une coque cohérente hors ligne.
  * Incrémenter VERSION à chaque modification publiée. Les vidéos restent
  * hors cache applicatif : lecture à la demande et requêtes Range natives. */
-const VERSION = "28";
+const VERSION = "29";
 const CACHE = `quiz-pse-v${VERSION}`;
 
 const CORE = [
@@ -16,9 +16,24 @@ const CORE = [
   "./icons/icon-512.png",
   "./icons/maskable-512.png",
   "./icons/apple-touch-icon.png",
-  "./assets/noel-sapin.svg",
-  "./assets/noel-boules.svg",
-  "./assets/noel-flocon.svg",
+  "./assets/carnet/activity.svg",
+  "./assets/carnet/arrow-right.svg",
+  "./assets/carnet/bone.svg",
+  "./assets/carnet/book-marked.svg",
+  "./assets/carnet/brain.svg",
+  "./assets/carnet/briefcase-medical.svg",
+  "./assets/carnet/chevron-right.svg",
+  "./assets/carnet/corner-up-left.svg",
+  "./assets/carnet/droplet.svg",
+  "./assets/carnet/flame.svg",
+  "./assets/carnet/heart-pulse.svg",
+  "./assets/carnet/notebook-pen.svg",
+  "./assets/carnet/play.svg",
+  "./assets/carnet/rotate-ccw.svg",
+  "./assets/carnet/shield-plus.svg",
+  "./assets/carnet/siren.svg",
+  "./assets/carnet/wind.svg",
+  "./assets/carnet/trousse.webp",
 ];
 
 const scope = self.registration.scope;

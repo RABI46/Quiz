@@ -4,7 +4,15 @@ Application web d'entraînement au **PSC**, au **PSE1** et au **PSE2** : 330 que
 corrigées, réparties en 11 thématiques, avec correction immédiate, explications,
 mode révision et fiche mémo.
 
-**Site en ligne :** <https://rabi46.github.io/Quiz/>
+**[Ouvrir le Quiz Secourisme →](https://rabi46.github.io/Quiz/)** · [Donner un retour sur GitHub](https://github.com/RABI46/Quiz/discussions)
+
+## Commencer en une minute
+
+- **S’entraîner** : lancez un quiz ou choisissez un thème. Chaque réponse est expliquée.
+- **Réviser** : ouvrez la fiche mémo, le mode sans chronomètre ou les **15 vidéos PSE**.
+- **Installer sur Android** : ouvrez le quiz dans Chrome, puis choisissez **Ajouter à l’écran d’accueil** dans le menu. Après le premier chargement, le quiz est utilisable hors ligne ; les vidéos nécessitent Internet.
+
+Application gratuite, sans compte. Les scores et la progression restent sur l’appareil. Ce projet indépendant ne remplace pas une formation officielle.
 
 Les formulations ajoutées privilégient les termes officiels des références techniques nationales fournies dans le dépôt.
 

@@ -1,7 +1,7 @@
 /* Le cache de chaque version contient une coque cohérente hors ligne.
  * Incrémenter VERSION à chaque modification publiée. Les vidéos restent
  * hors cache applicatif : lecture à la demande et requêtes Range natives. */
-const VERSION = "30";
+const VERSION = "31";
 const CACHE = `quiz-pse-v${VERSION}`;
 
 const CORE = [

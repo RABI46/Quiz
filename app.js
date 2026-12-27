@@ -194,7 +194,10 @@
     "Surveiller et transporter la victime"
   ];
 
+  var videoPlayRequest = 0;
+
   function closeVideo() {
+    videoPlayRequest++;
     var player = $("pse-player");
     if (player.hasAttribute("src")) {
       player.pause();
@@ -241,6 +244,17 @@
       $("video-panel").classList.remove("hidden");
       player.src = "./assets/pse/logi-" + String(episode).padStart(2, "0") + ".mp4";
       player.load();
+    }
+    /* Démarrer dans le geste utilisateur, sans attendre loadedmetadata :
+     * Chrome mobile peut refuser une lecture déclenchée plus tard. */
+    if (player.paused || player.ended) {
+      var request = ++videoPlayRequest;
+      $("video-error").classList.add("hidden");
+      var playback = player.play();
+      if (playback) playback.catch(function (error) {
+        if (request !== videoPlayRequest || error.name === "AbortError") return;
+        $("video-error").classList.remove("hidden");
+      });
     }
     $("video-title").focus();
   }
@@ -1070,6 +1084,9 @@
     $("videos-btn").addEventListener("click", showVideos);
     $("videos-back").addEventListener("click", goHome);
     $("pse-playlist").addEventListener("click", selectVideo);
+    $("pse-player").addEventListener("playing", function () {
+      $("video-error").classList.add("hidden");
+    });
     $("pse-player").addEventListener("error", function () {
       if ($("pse-player").hasAttribute("src")) $("video-error").classList.remove("hidden");
     });

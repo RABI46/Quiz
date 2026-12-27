@@ -359,6 +359,52 @@ else {
   if (!/nouveau cycle/.test(afterReset)) problems.push(`réinitialisation : compteur inattendu « ${afterReset} »`);
 }
 
+/* ---------- 10. démarrer la lecture depuis la liste ---------- */
+// jsdom ne possède pas de décodeur multimédia. Simuler uniquement la
+// frontière HTMLMediaElement ; les clics et la navigation restent réels.
+const player = $("pse-player");
+let playRequests = 0;
+let paused = true;
+Object.defineProperty(player, "paused", { configurable: true, get: () => paused });
+player.load = () => { paused = true; };
+player.pause = () => { paused = true; };
+player.play = () => { playRequests++; paused = false; return Promise.resolve(); };
+$("videos-btn").click();
+const episodes = [...$("pse-playlist").querySelectorAll("button[data-episode]")];
+if (episodes.length !== 15) problems.push("vidéos : liste incomplète");
+for (const [i, button] of episodes.entries()) {
+  const before = playRequests;
+  button.click();
+  if (playRequests !== before + 1 || player.paused) problems.push(`vidéo LOGI ${i} : la lecture ne démarre pas au premier appui`);
+  if (!player.getAttribute("src")?.endsWith(`logi-${String(i).padStart(2, "0")}.mp4`)) problems.push(`vidéo LOGI ${i} : mauvais fichier`);
+  if (!visible("video-panel") || button.getAttribute("aria-pressed") !== "true") problems.push(`vidéo LOGI ${i} : lecteur non sélectionné`);
+}
+// Une vidéo mise en pause doit pouvoir reprendre depuis son bouton.
+player.pause();
+const beforeResume = playRequests;
+episodes[14].click();
+if (player.paused || playRequests !== beforeResume + 1) problems.push("vidéos : reprise impossible depuis la liste");
+// Un refus du navigateur doit rester récupérable et ne pas polluer
+// la vidéo suivante si la réponse arrive tardivement.
+const workingPlay = player.play;
+player.play = () => Promise.reject(new window.DOMException("Refus", "NotAllowedError"));
+episodes[0].click();
+await wait(0);
+if (!visible("video-error")) problems.push("vidéos : refus de lecture non signalé");
+player.play = workingPlay;
+episodes[0].click();
+if (player.paused || visible("video-error")) problems.push("vidéos : nouvelle tentative impossible");
+let rejectOld;
+player.play = () => new Promise((resolve, reject) => { rejectOld = reject; });
+episodes[1].click();
+player.play = workingPlay;
+episodes[2].click();
+if (rejectOld) rejectOld(new window.DOMException("Refus tardif", "NotAllowedError"));
+await wait(0);
+if (player.paused || visible("video-error")) problems.push("vidéos : une ancienne tentative interfère avec la suivante");
+$("videos-back").click();
+if (!player.paused || player.hasAttribute("src") || visible("video-panel")) problems.push("vidéos : le retour accueil ne libère pas le lecteur");
+
 /* ---------- résultat ---------- */
 errors.forEach((e) => problems.push(e));
 if (problems.length) {
@@ -366,5 +412,5 @@ if (problems.length) {
   problems.forEach((p) => console.error("   - " + p));
   process.exit(1);
 }
-console.log(`✅ Parcours complet validé (${BANK} questions, ${THEMES} thématiques) : animation de démarrage, accueil, lot sans répétition, corrections, chronomètre en pause, score, erreurs rejouées, classique, filtre de niveau, lot interrompu restitué, derniers scores, révision filtrée, réinitialisation par thématique, clavier, mémo, révision, stockage.`);
+console.log(`✅ Parcours complet validé (${BANK} questions, ${THEMES} thématiques) : animation de démarrage, accueil, lot sans répétition, corrections, chronomètre en pause, score, erreurs rejouées, classique, filtre de niveau, lot interrompu restitué, derniers scores, révision filtrée, réinitialisation par thématique, clavier, mémo, révision, stockage, lancement des 15 vidéos au premier appui, reprise, refus et changement de vidéo.`);
 dom.window.close();
